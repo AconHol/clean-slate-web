@@ -1,0 +1,56 @@
+{
+  "ms": 21005,
+  "heap": 391577600,
+  "textures": 152,
+  "meshes": 197,
+  "calibration": true,
+  "adjusted": 30,
+  "retried": [
+    106,
+    109,
+    131
+  ],
+  "different": [],
+  "full": [
+    152,
+    197,
+    197
+  ],
+  "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "size": [
+    1280,
+    720
+  ],
+  "aa": "fxaa",
+  "errors": [],
+  "images": {
+    "0": "771fa16b358e3195e00973cb8baa582a84f3c38d9ab2218742169515211b9889",
+    "3285": "ef66add71735881eb32df168f7cb11e1eddeb8e94daef4109fbd650f8adb012b",
+    "10467": "ecb87e6163048a9121c72d7ed1262ab64ddc5be79f3cf31bc136a6ad3d0d434b",
+    "16810": "2197f67ab39e1818b6e492584dc41282e30b7ad26ce9ebaf7c1354e9260e4ccd",
+    "27305": "b156dd8ea88223015a689d70ba4fad1582c8aa5d8af5f4daac8a18064d75fe04",
+    "31456": "51dd3666650b3220f13bd718e4c63fe6fd5b882174f49e468060e15b755d4e1a",
+    "31457": "0482886528c27d21e8af0227e40ac90dc54fce65dd0b3a69e2fbad4495bfe631",
+    "32283": "ab71e2a605fdcc6b21e12e9f3795ec26a718c7c61e77d9179ab73bb735b9f83d",
+    "33619": "771fa16b358e3195e00973cb8baa582a84f3c38d9ab2218742169515211b9889"
+  },
+  "resolutions": [
+    [
+      1920,
+      1080,
+      0
+    ],
+    [
+      3840,
+      2160,
+      0
+    ],
+    [
+      1280,
+      720,
+      0
+    ]
+  ],
+  "inspector": "与原生数据一致"
+}

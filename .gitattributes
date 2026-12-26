@@ -1,0 +1,6 @@
+* -text
+*.html -text
+*.wasm binary
+*.v2m binary
+*.mvm binary
+*.bin binary

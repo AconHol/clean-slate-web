@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-CN">
+<!-- Clean Slate © 2021 Conspiracy. Independent WebGL 2 adaptation of the supplied
+audiovisual project. Converted geometry, materials, shaders and WASM scene runtime.
+https://github.com/ConspiracyHu/apEx-public/tree/fff9223ff22551fbab54b13f2e0eec8040e14c85
+CC BY-NC 4.0 https://creativecommons.org/licenses/by-nc/4.0/ -->
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Clean Slate · Phoenix + MVX · 实时生成</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1012;--line:#30363a;--primary:#acedd3;--dim:#989fa2;--white:#f4f6f6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--white);font:14px/1.5 'Segoe UI','Microsoft YaHei',sans-serif}
+body:not([data-ready]) #deck{visibility:hidden}
+main{max-width:1670px;margin:auto;padding:0 clamp(16px,3.2vw,60px) 16px}
+header,footer,.tools,.controllers,.modes,.left,.right,.title,.numbers{display:flex;align-items:center;gap:12px}
+header{height:70px;justify-content:space-between}
+.title{font-weight:650;font-size:23px;letter-spacing:-.9px}
+.mark{width:31px;height:30px;fill:var(--primary)}
+small{color:var(--dim);font-size:12px;letter-spacing:.04em;font-weight:400}
+.sub{letter-spacing:.09em;font:11px Consolas,monospace;color:#adb7b9}
+.title small{margin-left:4px;border-left:1px solid var(--line);padding-left:16px;letter-spacing:.02em}
+.tools{font-size:12px;color:#bcc4c7}
+#stage{display:block;width:100%;height:auto;background:#020506;aspect-ratio:16/9;cursor:pointer}
+.view{position:relative;width:min(100%, max(640px, calc((100dvh - 260px) * 16 / 9)));margin:0 auto}
+#panel{width:100%;position:relative;box-shadow:0 3px 24px #0002}
+#panel:fullscreen{background:black;display:flex;align-items:center;justify-content:center}
+#panel:fullscreen #stage{width:100vw;height:100vh;object-fit:contain;cursor:none}
+#panel:fullscreen:hover #stage{cursor:pointer}
+#loading{position:absolute;inset:0;background:radial-gradient(ellipse at 52% 45%,#173e49,#061920 65%,#030e12);display:grid;place-items:center;text-align:center}
+#loading .mark{width:60px;height:60px}
+#notice{font:13px 'Microsoft YaHei';color:#dbf2f0;margin:20px}
+body[data-ready] #loading{display:none}
+#deck{width:100%}
+#seek{appearance:none;display:block;height:20px;width:100%;margin:12px 0 5px;background:none;cursor:pointer;--fill:0%;border:0}
+#seek::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(to right,var(--primary) var(--fill),#3b4145 var(--fill))}
+#seek::-webkit-slider-thumb{appearance:none;height:12px;width:12px;border-radius:9px;background:#cefbe8;margin-top:-4px;box-shadow:0 0 0 3px #0b0c0e60}
+#seek::-moz-range-progress{background:var(--primary)}
+button,select{color:#c9d0d1;font:inherit;border:1px solid transparent;background:none;padding:7px 10px;border-radius:6px;cursor:pointer;white-space:nowrap;line-height:1.4}
+button{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button:hover,select:hover{background:#242a2e;color:white}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+button.active{color:var(--primary);background:#20352e}
+#play{background:var(--primary);color:#0c1e1b;width:38px;height:38px;border-radius:50%}
+button svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8}
+#play svg{fill:currentColor;stroke-width:1}
+select{border-color:var(--line);padding:7px;color:#d3d8d9;font-size:13px;max-width:100%;background:#13171a}
+.controllers,footer{justify-content:space-between;flex-wrap:wrap;gap:10px}
+.controllers{padding:3px 0 14px;border-bottom:1px solid var(--line)}
+.left,.right{gap:4px;flex-wrap:wrap}
+.icon{padding:8px}
+.numbers{font:13px Consolas,'Courier New',monospace;color:#a8b1b5;margin-left:7px;gap:8px}
+#now{color:var(--white)}
+#time{font:12px Consolas,'Courier New',monospace;letter-spacing:.04em;color:var(--primary)}
+#jump{min-width:170px;width:clamp(175px,18vw,265px);text-overflow:ellipsis}
+.modes{gap:2px;flex-wrap:wrap}
+.modes button{font-size:13px}
+footer{padding-top:10px}
+#details{display:flex;gap:15px;align-items:center;flex-wrap:wrap}
+#ack{margin-top:14px;color:#879195;display:flex;justify-content:space-between;gap:5px;font-size:11px;letter-spacing:.03em;flex-wrap:wrap}
+#download{font-size:12px;color:var(--primary)}
+@media(max-width:940px){.view{width:100%}.sub{display:none}main{padding:0 14px 15px}.title small{padding-left:10px}.tools{gap:2px}.title{gap:7px}.controllers{justify-content:space-between}#jump{width:170px}.numbers{margin-left:4px}header{height:60px}}
+@media(max-width:650px){body{font-size:12px}#jump{flex:1;min-width:110px}.left,.right{width:100%}.title{font-size:20px}.title small{display:none}#seek{margin:8px 0}.numbers{margin-left:auto}.modes button{padding:7px 9px}.tools button{font-size:11px;padding:6px 4px}.view{margin-top:4px}#ack{line-height:1.8}#time{font-size:11px}.mark{width:26px}}
+#launch{position:absolute;top:86%;left:50%;z-index:1;transform:translate(-50%,-50%);background:#acedd3;color:#0c211d;border-radius:32px;font-size:15px;font-weight:600;box-shadow:0 3px 32px #0004;padding:14px 24px;gap:10px}
+#cover{position:absolute;inset:0;height:100%;width:100%;object-fit:contain;pointer-events:none}
+#launch[hidden]+#cover{display:none}
+#launch:hover{background:#d9fff1}
+#launch svg{fill:currentColor}
+#launch[hidden],#mute.silent .on,#mute:not(.silent) .off{display:none}
+#volume{cursor:pointer;width:72px;accent-color:var(--primary);margin:0 2px}
+#mute.silent{color:#e8a893}
+#jump{width:clamp(155px,16vw,220px);min-width:140px}
+@media(max-width:1120px){.right{flex:auto}.right #jump{flex:1}.left{flex:1 1 auto}#volume{width:55px}.numbers{margin-left:auto}.view{width:min(100%, max(640px,calc((100dvh - 296px) * 16 / 9)))}}
+@media(max-width:650px){#volume{width:45px}.numbers{font-size:11px;gap:4px}.icon{padding:5px}.right{flex-wrap:wrap}.right select{padding:6px 1px;font-size:12px}.right #jump{min-width:94px}.left,.right{gap:2px}.view{width:100%}#launch{font-size:13px;padding:12px 16px}}
+#build{width:min(420px,78%);display:flex;flex-flow:column;align-items:center}
+#build .mark{width:52px;height:52px}
+#row{display:flex;justify-content:space-between;width:100%;align-items:center;margin:24px 0 13px;gap:10px}
+#notice{margin:0;font:14px 'Microsoft YaHei',sans-serif;text-align:left}
+#percent{color:var(--primary);font:15px Consolas,monospace}
+#track{height:3px;width:100%;background:#ffffff19;overflow:hidden}
+#bar{display:block;width:0;height:100%;background:#a4eed3;transition:width .2s linear}
+#hint{color:#a5babf;font-size:12px;margin-top:16px;min-height:1.7em}
+body[data-visual] #mute,body[data-visual] #volume{display:none}
+body[data-error] #percent{display:none}
+@media(max-width:640px){#build .mark{width:30px;height:30px}#hint{margin-top:8px;font-size:10px}#row{margin:12px 0}}
+body:not([data-ready]) .tools button{visibility:hidden}
+#inspector{font-size:13px;color:#c3cecf;background:#12181a;border:1px solid #3a4648;border-radius:14px;width:min(510px,84vw);padding:18px 24px 20px;box-shadow:0 15px 60px #0008;max-height:85vh}
+#inspector::backdrop{background:#010709bd}
+#inspector form,#pickers,#check{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#inspector strong{font-size:17px;letter-spacing:-.2px;color:#f2fffc}
+#inspector form button{font:24px/1 Arial;padding:3px 6px}
+#inspector p{margin:6px 0 0}
+#inspector #cost{color:#91a7a8;margin:3px 0 15px;font-size:12px}
+#pickers{margin:18px 0 12px}
+#pickers select{background:#1c2729;border:1px solid #364245;font:13px Consolas,'Microsoft YaHei',sans-serif}
+#surface{flex:1}
+#surfaceBox{background:#070b0d;display:grid;place-items:center;width:100%;height:min(39vh,392px);overflow:hidden;border-radius:6px}
+#swatch{object-fit:contain;width:100%;height:min(39vh,392px)}
+#check{margin-top:14px;font-size:12px;color:var(--primary)}
+#raw{background:var(--primary);color:#152524;padding:8px 13px;font-weight:600}
+#raw:disabled{opacity:.6}
+@media(max-width:450px){#inspector{padding:12px}.tools button svg{display:none}.tools #save svg{display:block}.tools button{font-size:10px}.title .mark{display:none}}
+
+#audioWait{position:absolute;z-index:5;bottom:9%;left:50%;transform:translateX(-50%);color:#ccfce7;background:#00181ded;padding:10px 18px;border-radius:9px;max-width:94%;pointer-events:none}
+#audioInfo{font-variant-numeric:tabular-nums;color:var(--primary)}
+</style>
+</head>
+<body><main>
+<header>
+<div class="title"><svg class="mark" viewBox="0 0 32 32"><path d="M3 8 12 3h17L20 8zm0 9 9-5h17l-9 5zm0 9 9-5h17l-9 5z"/></svg>Clean Slate <small>Phoenix + MVX · 实时生成</small></div>
+<div class="tools"><span class="sub">CONSPIRACY · REVISION 2021</span>
+<button id="inspect" title="检查纹理与模型生成结果"><svg viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>生成详情</button>
+<button id="download" title="导出当前画面中的三维几何和变换"><svg viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></svg>导出 GLB</button>
+<button id="save" class="icon" title="保存当前帧 PNG"><svg viewBox="0 0 24 24"><path d="M2 7h5l2-3h6l2 3h5v13H2z"/><circle cx="12" cy="13" r="4"/></svg></button></div>
+</header>
+<div class="view">
+<div id="panel"><canvas id="stage" width="960" height="540" aria-label="Clean Slate 实时三维画面"></canvas>
+<button id="launch" hidden><svg viewBox="0 0 24 24"><path d="M6 3l14 9-14 9Z"/></svg>播放原声与画面</button><canvas id="cover" aria-hidden="true"></canvas>
+<div id="audioWait" role="status" hidden></div><div id="loading"><div id="build"><svg class="mark" viewBox="0 0 32 32"><path d="M3 8 12 3h17L20 8zm0 9 9-5h17l-9 5zm0 9 9-5h17l-9 5z"/></svg><div id="row"><div id="notice" role="status">读取工程…</div><span id="percent">0%</span></div>
+<div id="track"><i id="bar"></i></div><div id="hint">Phoenix　·　WebAssembly + WebGL 2</div></div></div></div>
+<div id="deck">
+<input id="seek" type="range" aria-label="时间线" min="0" max="511" value="0" step="1">
+<div class="controllers">
+<div class="left">
+<button id="play" title="播放或暂停（空格）"></button>
+<button class="icon" id="prev" title="上一帧（←）"><svg viewBox="0 0 24 24"><path d="M5 5v14m14-14L9 12l10 7z"/></svg></button>
+<button class="icon" id="next" title="下一帧（→）"><svg viewBox="0 0 24 24"><path d="M19 5v14M5 5l10 7-10 7z"/></svg></button>
+<button class="icon active" id="loop" title="循环播放"><svg viewBox="0 0 24 24"><path d="M4 12V9a3 3 0 0 1 3-3h12l-3-3m3 3-3 3m4 3v3a3 3 0 0 1-3 3H5l3 3m-3-3 3-3"/></svg></button>
+<button id="mute" class="icon" aria-label="静音"><svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z"/><path class="on" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path class="off" d="m16 9 6 6m-6 0 6-6"/></svg></button>
+<input type="range" min="0" max="100" value="80" id="volume" aria-label="音量" title="音量">
+<div class="numbers"><span id="now"></span><span>/</span><span id="length"></span></div>
+</div>
+<div class="right">
+<select id="jump" aria-label="跳转到场景"></select>
+<select id="speed" aria-label="播放速度"><option value=".125">⅛ ×</option><option value=".25">¼ ×</option><option value=".5">½ ×</option><option value="1" selected>1 ×</option><option value="2">2 ×</option></select>
+<select id="aa" aria-label="抗锯齿" title="抗锯齿"><option value="fxaa">FXAA</option><option value="off">AA 关</option></select>
+<select id="size" aria-label="渲染分辨率"><option value="640">360p</option><option value="960">540p</option><option value="1280">720p</option><option value="1920" selected>1080p</option><option value="2560">1440p</option><option value="3840">2160p</option></select>
+<button class="icon" id="fs" title="全屏（F）"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6"/></svg></button>
+</div>
+</div>
+<footer><div class="modes"><button data-mode="all" class="active">合成画面</button><button data-mode="bg">背景</button><button data-mode="coin">主体</button><button data-mode="wire">线框</button></div>
+<div id="details"><small id="metric"></small><span id="time"></span></div></footer>
+<div id="ack"><span>WebGL 2　·　<b id="format">16 bit</b>　·　120 Hz　·　<b id="audioInfo">MVX · 44.1 kHz</b></span><button id="lamp" title="定位到灯泡熄灭的第一帧" style="font-size:12px;color:var(--primary);padding:0 6px">片尾灯泡　04:22.142 ↗</button><span>空格播放　← → 逐帧　F 全屏</span></div>
+</div></div>
+<dialog id="inspector" aria-labelledby="inspection">
+<form method="dialog"><strong id="inspection">Phoenix　生成详情</strong><button aria-label="关闭" autofocus>×</button></form>
+<div id="cost"></div>
+<p id="built"></p><p id="modelCount"></p><p id="calibration"></p>
+<div id="pickers"><select id="surface" aria-label="选择纹理"></select>
+<select id="channel" aria-label="预览通道"><option value="-1">RGB</option><option value="0">红色</option><option value="1">绿色</option><option value="2">蓝色</option><option value="3">透明度</option></select></div>
+<div id="surfaceBox"><canvas id="swatch" aria-label="所选纹理"></canvas></div>
+<div id="check"><span id="result"></span><button id="raw" title="导出原始尺寸和全部四个通道">导出 16 位 PNG ↓</button></div>
+</dialog>
+
+</main>
+<!-- Clean Slate, Conspiracy 2021. BoyC / Zoom / Gargaj. Original work and music belong to their authors.
+https://conspiracy.hu/release/64k/clean_slate/
+Phoenix port from https://github.com/ConspiracyHu/apEx-public/tree/fff9223ff22551fbab54b13f2e0eec8040e14c85 
+Modified for WASM, WebGL 2, local playback and export. CC BY-NC 4.0 https://creativecommons.org/licenses/by-nc/4.0/ -->
+<script src="precision.js"></script>
+<script src="filters.js"></script>
+<script src="generate.js"></script>
+<script src="runtime.js"></script>
+<script src="layout.js"></script>
+<script src="shaders.js"></script>
+<script src="post.js"></script>
+<script src="geo.js"></script>
+<script src="render.js"></script>
+<script src="export.js"></script>
+<script src="music.js"></script>
+<script src="player.js"></script>
+<script src="inspect.js"></script>
+<script src="load.js"></script>
+</body></html>
